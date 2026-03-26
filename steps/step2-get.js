@@ -9,7 +9,7 @@
  * 테스트: http://localhost:8080/api/subscriptions
  */
 
-import express from 'express';
+import express from "express";
 
 const app = express();
 const PORT = 8080;
@@ -20,36 +20,36 @@ const PORT = 8080;
 // 서버를 재시작하면 데이터가 초기화됩니다.
 
 const subscriptions = [
-  {
-    id: 1,
-    service: 'Netflix',
-    price: 9900,
-    cycle: 'monthly',
-    startDate: '2024-01-01',
-  },
-  {
-    id: 2,
-    service: 'YouTube Premium',
-    price: 14900,
-    cycle: 'monthly',
-    startDate: '2024-01-15',
-  },
-  {
-    id: 3,
-    service: 'Spotify',
-    price: 10900,
-    cycle: 'monthly',
-    startDate: '2024-02-01',
-  },
+  // {
+  //   id: 1,
+  //   service: "Netflix",
+  //   price: 9900,
+  //   cycle: "monthly",
+  //   startDate: "2024-01-01",
+  // },
+  // {
+  //   id: 2,
+  //   service: "YouTube Premium",
+  //   price: 14900,
+  //   cycle: "monthly",
+  //   startDate: "2024-01-15",
+  // },
+  // {
+  //   id: 3,
+  //   service: "Spotify",
+  //   price: 10900,
+  //   cycle: "monthly",
+  //   startDate: "2024-02-01",
+  // },
 ];
 
 // ─────────────────────────────────────────────
 // TODO 1: 전체 목록 조회 (배열 그대로 반환)
 // ─────────────────────────────────────────────
 // GET /api/subscriptions → subscriptions 배열을 JSON으로 응답
-
-
-
+app.get("/api/subscriptions", (req, res) => {
+  res.json(subscriptions);
+});
 
 // ─────────────────────────────────────────────
 // TODO 2: 전체 목록 조회 (메타 정보 포함) ★ 권장 방식
@@ -61,10 +61,13 @@ const subscriptions = [
 //   count: 3,          ← 배열의 길이
 //   data: [...]        ← subscriptions 배열
 // }
-
-
-
-
+app.get("/api/subscriptions-v2", (req, res) => {
+  res.json({
+    success: true,
+    count: 3,
+    data: subscriptions,
+  });
+});
 // ─────────────────────────────────────────────
 // TODO 3: 에러 처리가 포함된 조회
 // ─────────────────────────────────────────────
@@ -74,10 +77,26 @@ const subscriptions = [
 // - subscriptions가 비어있으면 → 404 + { success: false, message: '구독 내역이 없습니다' }
 // - 정상이면 → { success: true, data: subscriptions }
 // - 에러 발생 시 → 500 + { success: false, message: '서버 오류가 발생했습니다' }
-
-
-
-
+app.get("/api/subscriptions-safe", (req, res) => {
+  try {
+    if (subscriptions.length === 0) {
+      res.json({
+        success: false,
+        message: "구독 내역이 없습니다.", //여기서 상태코드가 200으로 나감 여기도 설정안해서 .
+      });
+      return;
+    }
+    res.json({
+      success: true,
+      data: subscriptions,
+    });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "서버 오류가 발생하였습니다.",
+    });
+  }
+});
 // ─────────────────────────────────────────────
 // 서버 시작
 // ─────────────────────────────────────────────

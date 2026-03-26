@@ -19,7 +19,7 @@
  *     -d '{"service":"Disney+","price":9900,"cycle":"monthly","startDate":"2024-03-01"}'
  */
 
-import express from 'express';
+import express from "express";
 
 const app = express();
 const PORT = 8080;
@@ -30,16 +30,28 @@ const PORT = 8080;
 // 이게 없으면 req.body가 undefined입니다!
 // 힌트: app.use(express.???());
 
-
+app.use(express.json());
 
 // 임시 데이터 (let으로 선언 - push로 추가할 것이므로)
 let subscriptions = [
-  { id: 1, service: 'Netflix', price: 9900, cycle: 'monthly', startDate: '2024-01-01' },
-  { id: 2, service: 'Spotify', price: 10900, cycle: 'monthly', startDate: '2024-02-01' },
+  {
+    id: 1,
+    service: "Netflix",
+    price: 9900,
+    cycle: "monthly",
+    startDate: "2024-01-01",
+  },
+  {
+    id: 2,
+    service: "Spotify",
+    price: 10900,
+    cycle: "monthly",
+    startDate: "2024-02-01",
+  },
 ];
 
 // 목록 조회 (완성됨)
-app.get('/api/subscriptions', (req, res) => {
+app.get("/api/subscriptions", (req, res) => {
   res.json({ success: true, count: subscriptions.length, data: subscriptions });
 });
 
@@ -59,9 +71,23 @@ app.get('/api/subscriptions', (req, res) => {
 
 function validateSubscription(data) {
   const errors = [];
-
+  const { service, price, cycle, startDate } = data;
   // 여기에 검증 로직을 작성하세요
-
+  if (!service) {
+    errors.push("서비스 이름은 필수임");
+  }
+  if (!price) {
+    errors.push("가격은 필수임");
+  }
+  if (isNaN(price) || price < 0) {
+    errors.push("가격은 양수여야 합니다");
+  }
+  if (!["daily", "weekly", "monthly", "yearly"].includes(cycle)) {
+    errors.push("올바른 구독 주기가 아닙니다. ");
+  }
+  if (!startDate) {
+    errors.push("시작일은 필수입니다");
+  }
 
   return errors;
 }
@@ -80,10 +106,33 @@ function validateSubscription(data) {
 // 4) 새 ID 생성: Math.max(...subscriptions.map(s => s.id)) + 1
 // 5) 새 객체를 만들어서 subscriptions에 push
 // 6) 201 상태코드 + { success: true, data: 새로만든객체 }
+app.post("/api/subscriptions", (req, res) => {
+  const { service, price, cycle, startDate } = req.body;
+  validateSubscription(req.body);
+  if (
+    subscriptions.some((s) => {
+      return service === s.service;
+    })
+  ) {
+    return res
+      .status(409)
+      .json({ success: false, message: "이미 존재하는 구독입니다" });
+  }
 
-
-
-
+  const newId = Math.max(...subscriptions.map((s) => s.id)) + 1;
+  const newSubscription = {
+    service,
+    id: newId,
+    price,
+    cycle,
+    startDate,
+  };
+  subscriptions.push(newSubscription);
+  res.status(201).json({
+    success: true,
+    data: newSubscription,
+  });
+});
 // ─────────────────────────────────────────────
 // 서버 시작
 // ─────────────────────────────────────────────
